@@ -1,0 +1,20 @@
+# 用法:
+#   export CG_TOKEN=$(openssl rand -hex 24)
+#   mkdir -p repos && cp -r /path/to/your-repo repos/
+#   docker compose up -d --build
+#   ./curl-test.sh http://127.0.0.1:8111 "$CG_TOKEN" repos/your-repo
+
+services:
+  codegraph-mcp:
+    build: .
+    image: codegraph-mcp
+    container_name: codegraph-mcp
+    ports:
+      - "8111:8111"
+    environment:
+      CG_TOKEN: ${CG_TOKEN:?请先 export CG_TOKEN=<随机token>}
+      # CG_HOST: "0.0.0.0"   # 默认已是 0.0.0.0
+    volumes:
+      # 仓库与 .codegraph 索引都在挂载卷，容器重建不丢
+      - ./repos:/data/repos
+    restart: unless-stopped
